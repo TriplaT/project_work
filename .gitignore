@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
+config/credentials.csv
+dati/input/*
+dati/output/*
+output/*
+!dati/input/.gitkeep
+!dati/output/.gitkeep
+!output/.gitkeep
