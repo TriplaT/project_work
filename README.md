@@ -65,8 +65,8 @@ Le VIEW analitiche sono tre: `vw_fotografia_reparti` (dipendenti, stipendio e an
 1. Scarica il progetto e crea l'ambiente virtuale:
 
    ```powershell
-   git clone <URL della repo>
-   cd <nome-cartella>
+   git clone https://github.com/TriplaT/project_work.git
+   cd project_work
    python -m venv .venv
    .\.venv\Scripts\Activate.ps1
    pip install -r requirements.txt
