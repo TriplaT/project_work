@@ -145,11 +145,11 @@ class Gestionale:
     def pulisci_una_tabella(self):
         print("\nTabelle disponibili:", ", ".join(ID_TABELLE))
         tabella = chiedi_testo("Quale tabella vuoi pulire? ").lower()
-        if chiedi_conferma("La pulizia aggiorna i dati nel database. Continuare? (s/n): "):
+        if chiedi_conferma("La pulizia aggiorna i dati nel database (nella tabella vendita le righe incomplete vengono ELIMINATE). Continuare? (s/n): "):
             self.stampa_report(self.etl.pulisci_tabella_db(tabella))
 
     def pulisci_tutte_le_tabelle(self):
-        if chiedi_conferma("Verranno pulite tutte le tabelle. Continuare? (s/n): "):
+        if chiedi_conferma("Verranno pulite tutte le tabelle (nelle vendite le righe incomplete vengono ELIMINATE). Continuare? (s/n): "):
             for report in self.etl.pulisci_tutte():
                 self.stampa_report(report)
 
