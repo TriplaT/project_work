@@ -1,6 +1,7 @@
 from sqlalchemy.exc import SQLAlchemyError
 
 from src.analysis import Analisi
+from src.chat_ai import ChatOpenAI, EstrattoreGA4, ErroreIA
 from src.database import get_engine
 from src.etl import ID_TABELLE, PipelineETL
 from src.models import Dipartimento, Dipendente, Prodotto, Vendita
@@ -21,6 +22,7 @@ class Gestionale:
         self.etl = PipelineETL(engine, self.dipartimenti)
         self.analisi = Analisi(engine)
         self.grafici = Grafici(self.analisi)
+        self.chat_ai = None  # viene creata solo alla prima richiesta all'IA
 
     # ---------- gestione errori ----------
 
@@ -34,6 +36,8 @@ class Gestionale:
             print(f"\nFile non trovato: {errore}")
         except SQLAlchemyError as errore:
             print(f"\nErrore del database: {getattr(errore, 'orig', errore)}")
+        except ErroreIA as errore:
+            print(f"\nErrore IA: {errore}")
 
     # ---------- azioni comuni a tutte le tabelle ----------
 
@@ -213,6 +217,60 @@ class Gestionale:
             else:
                 print("Scelta non valida. Inserisci un numero compreso tra 0 e 4.")
 
+    # ---------- analisi con IA ----------
+
+    def ottieni_chat_ai(self):
+        """Crea la connessione a OpenAI solo alla prima richiesta."""
+        if self.chat_ai is None:
+            self.chat_ai = ChatOpenAI()
+        return self.chat_ai
+
+    def analizza_tabella_con_ia(self):
+        chat = self.ottieni_chat_ai()
+        tabelle = {
+            "dipartimento": self.dipartimenti,
+            "dipendente": self.dipendenti,
+            "prodotto": self.prodotti,
+            "vendita": self.vendite,
+        }
+        print("\nTabelle disponibili:", ", ".join(tabelle))
+        nome = chiedi_testo("Quale tabella vuoi analizzare? ").lower()
+        if nome not in tabelle:
+            raise ValueError(f"la tabella '{nome}' non esiste")
+        domanda = chiedi_testo("Cosa vuoi chiedere all'IA? ")
+
+        dati = tabelle[nome].elenco()
+        print("\n--- RISPOSTA DELL'IA ---")
+        print(chat.analizza_con_chat(dati, domanda))
+
+    def analizza_ga4_con_ia(self):
+        chat = self.ottieni_chat_ai()
+        print("\nEstrazione dei dati da Google Analytics (GA4)...")
+        dati = EstrattoreGA4().estrai_eventi()
+        stampa_tabella(dati)
+        domanda = chiedi_testo("Cosa vuoi chiedere all'IA su questi dati? ")
+
+        print("\n--- RISPOSTA DELL'IA ---")
+        print(chat.analizza_con_chat(dati, domanda))
+
+    def menu_chat_ai(self):
+        while True:
+            print("\n=== ANALISI CON IA ===")
+            print("1. Analizza una tabella del gestionale")
+            print("2. Analizza gli eventi di Google Analytics (GA4)")
+            print("0. Torna indietro")
+
+            scelta = input("Seleziona un'opzione (0-2): ").strip()
+
+            if scelta == "1":
+                self.esegui(self.analizza_tabella_con_ia)
+            elif scelta == "2":
+                self.esegui(self.analizza_ga4_con_ia)
+            elif scelta == "0":
+                break
+            else:
+                print("Scelta non valida. Inserisci un numero compreso tra 0 e 2.")
+
     def avvia(self):
         while True:
             print("\n=== GESTIONALE AZIENDALE ===")
@@ -222,9 +280,10 @@ class Gestionale:
             print("4. Vendite")
             print("5. Data cleaning ed ETL")
             print("6. Analisi e grafici")
+            print("7. Analisi con IA")
             print("0. Esci")
 
-            scelta = input("Seleziona un'opzione (0-6): ").strip()
+            scelta = input("Seleziona un'opzione (0-7): ").strip()
 
             if scelta == "1":
                 self.menu_tabella("DIPARTIMENTI", self.dipartimenti, self.inserisci_dipartimento)
@@ -238,11 +297,13 @@ class Gestionale:
                 self.menu_etl()
             elif scelta == "6":
                 self.menu_analisi()
+            elif scelta == "7":
+                self.menu_chat_ai()
             elif scelta == "0":
                 print("Chiusura del gestionale. Arrivederci!")
                 break
             else:
-                print("Scelta non valida. Inserisci un numero compreso tra 0 e 6.")
+                print("Scelta non valida. Inserisci un numero compreso tra 0 e 7.")
 
 
 if __name__ == "__main__":
