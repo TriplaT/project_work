@@ -38,6 +38,8 @@ class Gestionale:
             print(f"\nErrore del database: {getattr(errore, 'orig', errore)}")
         except ErroreIA as errore:
             print(f"\nErrore IA: {errore}")
+        except ImportError as errore:
+            print(f"\nPacchetto mancante: {errore}")
 
     # ---------- azioni comuni a tutte le tabelle ----------
 

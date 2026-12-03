@@ -4,8 +4,9 @@ __pycache__/
 .ipynb_checkpoints/
 .env
 config/credentials.csv
-openai_key.csv
+config/openai_key.csv
 config/*.json
+!config/*.example.json
 dati/input/*
 dati/output/*
 output/*
